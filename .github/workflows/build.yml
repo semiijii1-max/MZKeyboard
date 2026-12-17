@@ -1,0 +1,26 @@
+name: Build
+on: [push, workflow_dispatch]
+jobs:
+  build:
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@v4
+      - name: Unzip project
+        run: |
+          unzip -o "MZ-AutoDrop.zip" -d build_src
+          find build_src -maxdepth 3 -name "gradlew" -exec dirname {} \;
+      - uses: actions/setup-java@v4
+        with:
+          distribution: temurin
+          java-version: '17'
+      - name: Build APK
+        run: |
+          APP_DIR=$(find build_src -name "gradlew" | head -1 | xargs dirname)
+          echo "Building in $APP_DIR"
+          cd "$APP_DIR"
+          chmod +x gradlew
+          ./gradlew assembleDebug --stacktrace
+      - uses: actions/upload-artifact@v4
+        with:
+          name: MZ-Keyboard-APK
+          path: "**/app-debug.apk"
