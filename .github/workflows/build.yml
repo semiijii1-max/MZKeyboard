@@ -5,18 +5,20 @@ jobs:
     runs-on: ubuntu-latest
     steps:
       - uses: actions/checkout@v4
-      - name: Unzip project
+      - name: Unzip and list
         run: |
+          ls -la
           unzip -o "MZ-AutoDrop.zip" -d build_src
-          find build_src -maxdepth 3 -name "gradlew" -exec dirname {} \;
+          find build_src -maxdepth 4 | head -n 100
       - uses: actions/setup-java@v4
         with:
           distribution: temurin
           java-version: '17'
       - name: Build APK
         run: |
-          APP_DIR=$(find build_src -name "gradlew" | head -1 | xargs dirname)
-          echo "Building in $APP_DIR"
+          APP_DIR=$(find build_src -name "gradlew" -print -quit | xargs -r dirname)
+          echo "APP_DIR=$APP_DIR"
+          ls -la "$APP_DIR"
           cd "$APP_DIR"
           chmod +x gradlew
           ./gradlew assembleDebug --stacktrace
